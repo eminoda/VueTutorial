@@ -24,6 +24,7 @@ router.get("/", function (req, res) {
   const list = todos.slice(start, end);
 
   res.json({ code: 0, list, total, pageNum, pageSize });
+  // res.json({ code: -1, message: "An error occurred while fetching todos." });
 });
 
 /**
@@ -43,10 +44,22 @@ router.post("/", function (req, res) {
     completed: typeof completed === "boolean" ? completed : false,
   };
 
-  todos.push(item);
+  todos.unshift(item);
+
+  // setTimeout(() => {
+  //   res.status(200).json({
+  //     code: 0,
+  //     ...item,
+  //   });
+  // }, 3000);
+
+  // setTimeout(() => {
+  //   res.status(500).json({ message: "Failed to create todo item." });
+  // }, 3000);
+
   res.status(200).json({
     code: 0,
-    ...item
+    ...item,
   });
 });
 

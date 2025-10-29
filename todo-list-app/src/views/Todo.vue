@@ -42,18 +42,18 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useTodoState } from "../stores/todo";
-import { useQuery } from "@tanstack/vue-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/vue-query";
 import axios from "axios";
 
 const { addTodo } = useTodoState();
 const newTodo = ref<string>("");
 
-const addNewTask = () => {
-  if (newTodo.value.trim()) {
-    addTodo(newTodo.value.trim());
-    newTodo.value = "";
-  }
-};
+// const addNewTask = () => {
+//   if (newTodo.value.trim()) {
+//     addTodo(newTodo.value.trim());
+//     newTodo.value = "";
+//   }
+// };
 
 const { isPending, isFetching, isError, data, error } = useQuery({
   staleTime: 3 * 1000,
@@ -73,13 +73,34 @@ const { isPending, isFetching, isError, data, error } = useQuery({
   },
 });
 
-console.log({
-  isPending,
-  isFetching,
-  isError,
-  data,
-  error,
+const queryClient = useQueryClient();
+
+const { mutate } = useMutation({
+  mutationFn: (newTodo: string) =>
+    axios.post("/api/todos", {
+      title: newTodo,
+    }),
+  onMutate: async (newTodo: string) => {
+    await queryClient.cancelQueries({ queryKey: ["todos"] });
+    const previousTodos = queryClient.getQueryData<any[]>(["todos"]);
+    queryClient.setQueryData<any[]>(["todos"], (old) => [
+      { title: newTodo },
+      ...((old as any[]) || []),
+    ]);
+    return { previousTodos };
+  },
+  onSuccess: () => {},
+  onError: (err, newTodo, context) => {
+    queryClient.setQueryData<any[]>(["todos"], context?.previousTodos);
+  },
 });
+
+const addNewTask = () => {
+  const newTask = newTodo.value.trim();
+  if (newTask) {
+    mutate(newTask);
+  }
+};
 </script>
 
 <style scoped>
