@@ -18,29 +18,39 @@
     </div>
     <ul class="space-y-3">
       <li
-        v-for="(item, index) in data"
+        v-for="(item, index) in data?.pages.flatMap((page) => page.data)"
         :key="index"
         class="slide-in bg-white p-4 rounded-lg shadow border border-gray-100 flex items-center"
       >
         {{ item.title }}
       </li>
-      <li
+      <!-- <li
         v-if="data && data.length === 0"
         class="text-gray-500 text-center py-4"
       >
         No tasks yet.
-      </li>
+      </li> -->
     </ul>
-    <div v-if="isError">
+    <!-- <div v-if="isError">
       {{ error?.message }}
-    </div>
+    </div> -->
+    <button
+      v-if="hasNextPage"
+      type="button"
+      @click="onLoadMore"
+      :disabled="isFetchingNextPage"
+      class="mt-4 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors duration-200 disabled:opacity-50"
+    >
+      <span v-if="isFetchingNextPage">Loading more...</span>
+      <span v-else>Load More</span>
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
 import { useTodoState } from "../stores/todo";
-import { useQuery } from "@tanstack/vue-query";
+import { useQuery, useInfiniteQuery } from "@tanstack/vue-query";
 import axios from "axios";
 
 const { addTodo } = useTodoState();
@@ -58,32 +68,39 @@ setTimeout(() => {
   enabled.value = true;
 }, 1000);
 
-const { isPending, isFetching, isError, data, error } = useQuery({
-  enabled,
-  staleTime: 3 * 1000,
-  queryKey: ["todos"],
-  queryFn: async () => {
+const {
+  data,
+  error,
+  fetchNextPage,
+  hasNextPage,
+  isFetching,
+  isFetchingNextPage,
+  isPending,
+} = useInfiniteQuery({
+  initialPageParam: 1,
+  queryKey: ["todos2"],
+  queryFn: async ({ pageParam = 1 }) => {
     const { data } = await axios.get("/api/todos", {
       params: {
-        pageNum: 1,
+        pageNum: pageParam,
         pageSize: 3,
       },
     });
     if (data.code === 0) {
-      return data.list;
+      return {
+        nextCursor: pageParam * 3 >= data.total ? undefined : pageParam + 1,
+        data: data.list,
+      };
     } else {
       throw new Error("Error fetching todos");
     }
   },
+  getNextPageParam: (lastPage, pages) => lastPage.nextCursor,
 });
 
-console.log({
-  isPending,
-  isFetching,
-  isError,
-  data,
-  error,
-});
+const onLoadMore = () => {
+  fetchNextPage();
+};
 </script>
 
 <style scoped>
