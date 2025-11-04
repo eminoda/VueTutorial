@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 
-export const useTodoState = defineStore(
+export const useTodoStore = defineStore(
   "todo",
   () => {
     const todos = ref<Array<string>>([]);

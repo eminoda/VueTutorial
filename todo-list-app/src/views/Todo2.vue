@@ -49,11 +49,11 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { useTodoState } from "../stores/todo";
+import { useTodoStore } from "../stores/todo";
 import { useQuery, useInfiniteQuery } from "@tanstack/vue-query";
 import axios from "axios";
 
-const { addTodo } = useTodoState();
+const { addTodo } = useTodoStore();
 const newTodo = ref<string>("");
 const addNewTask = () => {
   if (newTodo.value.trim()) {
