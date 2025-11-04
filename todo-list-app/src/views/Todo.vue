@@ -44,6 +44,7 @@ import { ref } from "vue";
 import { useTodoStore } from "../stores/todo";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/vue-query";
 import axios from "axios";
+import { useTodoQuery } from "../api/todo.api";
 
 const { addTodo } = useTodoStore();
 const newTodo = ref<string>("");
@@ -55,23 +56,7 @@ const newTodo = ref<string>("");
 //   }
 // };
 
-const { isPending, isFetching, isError, data, error } = useQuery({
-  staleTime: 3 * 1000,
-  queryKey: ["todos"],
-  queryFn: async () => {
-    const { data } = await axios.get("/api/todos", {
-      params: {
-        pageNum: 1,
-        pageSize: 3,
-      },
-    });
-    if (data.code === 0) {
-      return data.list;
-    } else {
-      throw new Error("Error fetching todos");
-    }
-  },
-});
+const { isPending, isFetching, isError, data, error } = useTodoQuery();
 
 const queryClient = useQueryClient();
 
