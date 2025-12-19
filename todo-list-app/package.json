@@ -11,10 +11,14 @@
     "test:browser": "vitest --config=vitest.browser.config.ts"
   },
   "dependencies": {
+    "@formkit/i18n": "^1.6.9",
+    "@formkit/validation": "^1.6.9",
+    "@formkit/vue": "^1.6.9",
     "@tailwindcss/vite": "^4.1.14",
     "@tanstack/vue-query": "^5.90.5",
     "@testing-library/vue": "^8.1.0",
     "@vue/test-utils": "^2.4.6",
+    "ant-design-vue": "~4.2.6",
     "axios": "^1.13.1",
     "jsdom": "^27.1.0",
     "pinia": "^3.0.3",

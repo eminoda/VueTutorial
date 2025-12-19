@@ -16,6 +16,21 @@ const routes: RouteRecordRaw[] = [
     name: 'Todo2',
     component: () => import('../views/Todo2.vue'),
   },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('../views/login/Login.vue'),
+  },
+  {
+    path: '/login2',
+    name: 'Login2',
+    component: () => import('../views/login/Login2.vue'),
+  },
+  {
+    path: '/user-info',
+    name: 'UserInfo',
+    component: () => import('../views/UserInfo.vue'),
+  }
 ]
 
 const router = createRouter({

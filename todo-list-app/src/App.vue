@@ -1,6 +1,6 @@
 <template>
   <div class="max-w-2xl mx-auto p-6 mt-6">
-    <nav class="flex items-center justify-between mb-6">
+    <!-- <nav class="flex items-center justify-between mb-6">
       <h1 class="text-2xl font-bold text-green-600">Vue Todo Demo</h1>
       <div class="flex gap-3">
         <RouterLink
@@ -16,7 +16,7 @@
           Todo2
         </RouterLink>
       </div>
-    </nav>
+    </nav> -->
 
     <RouterView />
   </div>
