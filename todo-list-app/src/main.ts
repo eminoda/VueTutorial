@@ -10,6 +10,7 @@ import 'ant-design-vue/dist/reset.css';
 import config from './formkit.config.ts'
 import { plugin, defaultConfig } from '@formkit/vue'
 
+console.log('API URL:', import.meta.env.VITE_API_URL)
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 
